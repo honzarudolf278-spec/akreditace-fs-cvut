@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Přihlášení – Akreditace FS ČVUT</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body { background: linear-gradient(135deg, #002550 0%, #003875 60%, #1a5499 100%); min-height: 100vh; }
+  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; flex-direction: column; gap: 24px; }
+  .login-card { background: #fff; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.35); padding: 40px; width: 100%; max-width: 400px; }
+  .login-logo { text-align: center; margin-bottom: 28px; }
+  .login-logo .badge { display: inline-block; background: #003875; color: #fff; font-weight: 800; font-size: 16px; padding: 6px 14px; border-radius: 5px; letter-spacing: 1px; margin-bottom: 8px; border-bottom: 3px solid #E8780A; }
+  .login-logo p { color: #6b7a8d; font-size: 12px; }
+  h2 { font-size: 20px; color: #003875; margin-bottom: 4px; }
+  .subtitle { color: #6b7a8d; font-size: 13px; margin-bottom: 24px; }
+  hr.accent { border: none; border-top: 3px solid #E8780A; width: 36px; margin: 8px 0 20px; }
+  .footer-note { color: rgba(255,255,255,0.5); font-size: 11px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="badge">FS ČVUT</div>
+      <p>Fakulta strojní · České vysoké učení technické v Praze</p>
+    </div>
+
+    <h2>Přihlášení</h2>
+    <p class="subtitle">Akreditační nástroj – Studijní plány</p>
+    <hr class="accent">
+
+    <div id="alertBox"></div>
+
+    <form id="loginForm" onsubmit="doLogin(event)">
+      <div class="form-group">
+        <label class="form-label" for="userSelect">Vyberte své jméno</label>
+        <select class="form-control" id="userSelect" required>
+          <option value="">– Vyberte uživatele –</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="passwordInput">Heslo</label>
+        <input type="password" class="form-control" id="passwordInput"
+               placeholder="Zadejte společné heslo" required autocomplete="current-password">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:4px;">
+        Přihlásit se
+      </button>
+    </form>
+  </div>
+
+  <p class="footer-note">Akreditace 2026 · FS ČVUT Praha</p>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  // Pokud je už přihlášen, přesměruj
+  if (getCurrentUser()) window.location.href = "dashboard.html";
+
+  // Naplň dropdown uživateli
+  const sel = document.getElementById("userSelect");
+  USERS.sort().forEach(name => {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    sel.appendChild(opt);
+  });
+
+  function doLogin(e) {
+    e.preventDefault();
+    const username = document.getElementById("userSelect").value;
+    const password = document.getElementById("passwordInput").value;
+    const alert = document.getElementById("alertBox");
+
+    if (!username) {
+      showAlert("Prosím vyberte své jméno.", "danger");
+      return;
+    }
+
+    if (login(username, password)) {
+      window.location.href = "dashboard.html";
+    } else {
+      showAlert("Nesprávné heslo. Zkuste to znovu.", "danger");
+      document.getElementById("passwordInput").value = "";
+      document.getElementById("passwordInput").focus();
+    }
+  }
+
+  function showAlert(msg, type) {
+    document.getElementById("alertBox").innerHTML =
+      `<div class="alert alert-${type}">${msg}</div>`;
+  }
+</script>
+</body>
+</html>

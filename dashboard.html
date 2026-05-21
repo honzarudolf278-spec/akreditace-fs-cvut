@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard – Akreditace FS ČVUT</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ── Header ───────────────────────────────────────────────────────────── -->
+<header class="site-header">
+  <a href="dashboard.html" class="logo">
+    <span class="logo-badge">FS ČVUT</span>
+    <span class="logo-text">Akreditace – Studijní plány<span>Nástroj pro generování akreditačních podkladů</span></span>
+  </a>
+  <div class="header-right">
+    <a href="plans.html" class="btn btn-ghost" style="color:rgba(255,255,255,0.8);">🌐 Publikované plány</a>
+    <div class="user-chip">
+      <div class="user-avatar" id="userInitials">??</div>
+      <span id="userName"></span>
+    </div>
+    <button class="btn btn-ghost" onclick="logout()" style="color:rgba(255,255,255,0.7);font-size:12px;">Odhlásit</button>
+  </div>
+</header>
+
+<!-- ── Firebase upozornění ───────────────────────────────────────────────── -->
+<div id="fbStatus" style="display:none;background:#fff8e1;border-bottom:1px solid #ffe082;padding:8px 20px;font-size:12px;color:#7c5b00;align-items:center;gap:8px;">
+  ⚠ Firebase není nakonfigurován – plány se ukládají pouze lokálně v tomto prohlížeči.
+  <a href="NAVOD_FIREBASE.md" style="color:var(--primary);font-weight:600;">Jak nastavit →</a>
+</div>
+
+<!-- ── Obsah stránky ─────────────────────────────────────────────────────── -->
+<div class="page-wrap">
+  <div class="page-title">Moje pracovní plocha</div>
+  <p class="page-subtitle">Spravujte své studijní plány a specializace</p>
+
+  <!-- Záložky -->
+  <div class="tabs">
+    <button class="tab active" data-tab="plans">📋 Moje plány</button>
+    <button class="tab" data-tab="new">➕ Nový plán</button>
+    <button class="tab" data-tab="editor">✏️ Editor Excelu</button>
+  </div>
+
+  <!-- ── Tab: Moje plány ─────────────────────────────────────────────────── -->
+  <div class="tab-content active" id="tab-plans">
+    <div id="planList" class="plan-list">
+      <p style="color:var(--text-muted);">Načítám...</p>
+    </div>
+  </div>
+
+  <!-- ── Tab: Nový plán ─────────────────────────────────────────────────── -->
+  <div class="tab-content" id="tab-new">
+    <div class="card">
+      <div class="card-header"><h2>Vytvořit nový studijní plán</h2></div>
+      <div class="card-body">
+
+        <div id="generate-msg"></div>
+
+        <div class="form-group">
+          <label class="form-label">Název plánu</label>
+          <input type="text" class="form-control" id="planName"
+                 placeholder="Např. Rudolf_Jan_v1" maxlength="60">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Konfigurační soubor (CF_SP_*.xlsx)</label>
+          <div class="upload-zone" id="uploadZone">
+            <span class="upload-icon">📂</span>
+            <p>Přetáhněte soubor sem nebo <strong>klikněte pro výběr</strong></p>
+            <small style="color:var(--text-muted);font-size:11px;margin-top:6px;display:block;">
+              Formát: .xlsx · Šablona: <span id="templateStatus" style="font-weight:600;">Načítám...</span>
+            </small>
+            <input type="file" id="cfFileInput" accept=".xlsx">
+          </div>
+          <p style="font-size:11px;color:var(--text-muted);margin-top:6px;" id="selectedFileName"></p>
+        </div>
+
+        <div id="progressWrap" style="display:none;margin:12px 0;">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;" id="progressLabel"></div>
+          <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+        </div>
+
+        <button class="btn btn-accent btn-lg" id="generateBtn" disabled>
+          ⚙ Generovat studijní plán
+        </button>
+
+        <div style="margin-top:20px;padding:14px;background:var(--bg);border-radius:var(--radius);font-size:12px;color:var(--text-muted);">
+          <strong style="color:var(--text);">Postup:</strong><br>
+          1. Zadejte název plánu<br>
+          2. Nahrajte svůj konfigurační Excel (CF_SP_*.xlsx)<br>
+          3. Klikněte Generovat – SP se automaticky stáhne a uloží do vašich plánů<br>
+          4. Ve svých plánech můžete přidat specializace nebo plán publikovat pro ostatní
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tab: Editor Excelu ─────────────────────────────────────────────── -->
+  <div class="tab-content" id="tab-editor">
+    <div class="card">
+      <div class="card-header">
+        <h2>Editor Excelu v prohlížeči</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="editorLoadFile()">📂 Otevřít soubor</button>
+          <button class="btn btn-accent btn-sm" onclick="editorSave()" id="editorSaveBtn" disabled>⬇ Stáhnout upraven</button>
+        </div>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <input type="file" id="editorFileInput" accept=".xlsx" style="display:none">
+        <div id="editorContainer" style="min-height:500px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);">
+          <div style="text-align:center;">
+            <div style="font-size:48px;margin-bottom:12px;">📊</div>
+            <p>Klikněte na <strong>Otevřít soubor</strong> pro načtení Excel souboru</p>
+            <p style="font-size:12px;margin-top:6px;">Podporuje CF (konfigurační) i SP (výstupní) soubory</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modál: Specializace ───────────────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="specModalTitle">Přidat specializaci</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Vyberte prefix</label>
+        <div style="display:flex;gap:16px;font-size:13px;">
+          <label><input type="checkbox" id="chkVAP" checked> VAP</label>
+          <label><input type="checkbox" id="chkKV"> KV</label>
+          <label><input type="checkbox" id="chkKON"> KON</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Název nové specializace</label>
+        <input type="text" class="form-control" id="specNameInput" placeholder="Např. Konstrukční specializace A">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Volitelné předměty – <span style="font-weight:400;">zaškrtněte předměty k <strong>vyloučení</strong> ze specializace</span></label>
+        <div style="max-height:300px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;background:var(--bg);">
+          <div id="specSubjectList"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Zrušit</button>
+      <button class="btn btn-primary" id="saveSpecBtn" onclick="saveSpecialization()">Uložit specializaci</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Skripty ────────────────────────────────────────────────────────────── -->
+<!-- SheetJS -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+<!-- Aplikační skripty -->
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/excel-processor.js"></script>
+<script src="js/firebase-ops.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/editor.js"></script>
+</body>
+</html>

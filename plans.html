@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Publikované plány – Akreditace FS ČVUT</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a href="dashboard.html" class="logo">
+    <span class="logo-badge">FS ČVUT</span>
+    <span class="logo-text">Akreditace – Studijní plány<span>Publikované plány</span></span>
+  </a>
+  <div class="header-right">
+    <a href="dashboard.html" class="btn btn-ghost" style="color:rgba(255,255,255,0.8);">⬅ Moje plány</a>
+    <a href="index.html" class="btn btn-ghost" id="loginBtn" style="color:rgba(255,255,255,0.8);">Přihlásit se</a>
+  </div>
+</header>
+
+<div class="page-wrap">
+  <div class="page-title">Publikované studijní plány</div>
+  <p class="page-subtitle">Přehled všech zveřejněných studijních plánů – ostatní uživatelé je mohou stáhnout nebo zobrazit</p>
+
+  <div style="margin-bottom:16px;">
+    <input type="text" class="form-control" id="filterInput"
+           placeholder="🔍 Filtrovat dle jména nebo názvu..."
+           style="max-width:400px;">
+  </div>
+
+  <div class="card">
+    <div class="card-body" style="padding:0;">
+      <p id="loadingMsg" style="display:none;padding:20px;color:var(--text-muted);">
+        <span class="spinner spinner-dark"></span> Načítám publikované plány...
+      </p>
+      <div id="planTable"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/firebase-ops.js"></script>
+<script src="js/plans.js"></script>
+</body>
+</html>
